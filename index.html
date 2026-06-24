@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBI PO 2026 Preparation Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --primary-dark: #1e40af;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light-bg: #f8fafc;
+            --light-card: #ffffff;
+            --light-text: #1e293b;
+            --light-muted: #64748b;
+            --dark-bg: #0f172a;
+            --dark-card: #1e293b;
+            --dark-text: #f1f5f9;
+            --dark-muted: #94a3b8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            line-height: 1.5;
+        }
+
+        body.light-mode {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+        }
+
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        .card {
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 16px;
+        }
+
+        body.light-mode .card {
+            background-color: var(--light-card);
+        }
+
+        body.dark-mode .card {
+            background-color: var(--dark-card);
+        }
+
+        .sidebar {
+            width: 280px;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        body.light-mode .sidebar {
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        body.dark-mode .sidebar {
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            padding: 20px;
+            transition: margin-left 0.3s;
+            padding-top: 80px;
+        }
+
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 998;
+            padding: 12px 16px;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        body.light-mode .mobile-header {
+            background-color: var(--light-card);
+        }
+
+        body.dark-mode .mobile-header {
+            background-color: var(--dark-card);
+        }
+
+        .nav-item {
+            padding: 16px 20px;
+            cursor: pointer;
+            border-radius: 12px;
+            margin: 6px 12px;
+            transition: all 0.2s;
+            color: rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 16px;
+        }
+
+        .nav-item:active {
+            transform: scale(0.98);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.18);
+            color: white;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        body.light-mode .badge {
+            background-color: var(--light-bg);
+            color: var(--primary);
+        }
+
+        body.dark-mode .badge {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: white;
+        }
+
+        .topic-item {
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s;
+            gap: 12px;
+        }
+
+        body.light-mode .topic-item {
+            background-color: var(--light-bg);
+        }
+
+        body.dark-mode .topic-item {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .topic-item:active {
+            transform: scale(0.99);
+        }
+
+        .status-weak {
+            background: linear-gradient(135deg, #fecaca, #fca5a5);
+            color: #991b1b;
+        }
+
+        .status-medium {
+            background: linear-gradient(135deg, #fef3c7, #fcd34d);
+            color: #92400e;
+        }
+
+        .status-strong {
+            background: linear-gradient(135deg, #d1fae5, #6ee7b7);
+            color: #065f46;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 16px;
+            min-height: 48px;
+            width: 100%;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+            padding: 10px 16px;
+            min-height: auto;
+            width: auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .timeline-item {
+            padding: 14px 14px 14px 20px;
+            border-left: 3px solid var(--primary);
+            margin-left: 10px;
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            position: absolute;
+            left: -7px;
+            top: 18px;
+        }
+
+        .achievement-badge {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+            margin: 0 auto;
+        }
+
+        .achievement-badge.locked {
+            background: linear-gradient(135deg, #94a3b8, #64748b);
+            opacity: 0.5;
+        }
+
+        .week-card {
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        body.light-mode .week-card {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        }
+
+        body.dark-mode .week-card {
+            background: linear-gradient(135deg, #1e3a8a, #312e81);
+        }
+
+        .toggle-theme {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 1001;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 22px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .toggle-theme:active {
+            transform: scale(0.95);
+        }
+
+        body.light-mode .toggle-theme {
+            background-color: var(--dark-card);
+            color: white;
+        }
+
+        body.dark-mode .toggle-theme {
+            background-color: var(--light-card);
+            color: var(--primary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 22px;
+            background: var(--primary);
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .mobile-menu-btn:active {
+            transform: scale(0.95);
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .stat-card-icon {
+            font-size: 40px;
+        }
+
+        .stat-card-value {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .table th, .table td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid;
+            white-space: nowrap;
+        }
+
+        body.light-mode .table th, body.light-mode .table td {
+            border-color: #e2e8f0;
+        }
+
+        body.dark-mode .table th, body.dark-mode .table td {
+            border-color: #334155;
+        }
+
+        .countdown-box {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 14px;
+            min-width: 70px;
+            flex: 1;
+        }
+
+        body.light-mode .countdown-box {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        }
+
+        body.dark-mode .countdown-box {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            font-size: 16px;
+            min-height: 48px;
+        }
+
+        body.light-mode input, body.light-mode select, body.light-mode textarea {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+        }
+
+        body.dark-mode input, body.dark-mode select, body.dark-mode textarea {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--dark-text);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 85%;
+                max-width: 300px;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+                padding-top: 80px;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+
+            .toggle-theme {
+                position: relative;
+                top: auto;
+                right: auto;
+                z-index: auto;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .stat-card-value {
+                font-size: 24px;
+            }
+
+            .stat-card-icon {
+                font-size: 36px;
+            }
+
+            .card {
+                padding: 16px;
+                border-radius: 14px;
+            }
+
+            .countdown-box {
+                padding: 12px 10px;
+                min-width: 60px;
+            }
+
+            .btn {
+                padding: 14px 20px;
+            }
+
+            .achievement-badge {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 20px;
+            }
+
+            .main-content {
+                padding: 12px;
+                padding-top: 72px;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="mobile-header">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <h2 style="font-size: 18px; font-weight: 800;">SBI PO 2026</h2>
+        <button class="toggle-theme" onclick="toggleTheme()">
+            <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+    </div>
+
+    <button class="toggle-theme" style="display: none;" id="desktop-theme-btn" onclick="toggleTheme()">
+        <i class="fas fa-moon" id="desktop-theme-icon"></i>
+    </button>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div style="padding: 28px 20px 20px; text-align: center;">
+            <div style="font-size: 44px; margin-bottom: 10px;">🏦</div>
+            <h2 style="color: white; font-size: 20px; font-weight: 800; margin-bottom: 4px;">SBI PO 2026</h2>
+            <p style="color: rgba(255,255,255,0.7); font-size: 13px;">Preparation Dashboard</p>
+        </div>
+
+        <div class="nav-item active" onclick="showSection('dashboard')">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="showSection('syllabus')">
+            <i class="fas fa-book"></i>
+            <span>Syllabus Tracker</span>
+        </div>
+        <div class="nav-item" onclick="showSection('planner')">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Daily Planner</span>
+        </div>
+        <div class="nav-item" onclick="showSection('papers')">
+            <i class="fas fa-file-alt"></i>
+            <span>Previous Papers</span>
+        </div>
+        <div class="nav-item" onclick="showSection('mocks')">
+            <i class="fas fa-chart-line"></i>
+            <span>Mock Tests</span>
+        </div>
+        <div class="nav-item" onclick="showSection('revision')">
+            <i class="fas fa-redo"></i>
+            <span>Revision</span>
+        </div>
+        <div class="nav-item" onclick="showSection('weekly')">
+            <i class="fas fa-calendar-week"></i>
+            <span>Weekly Targets</span>
+        </div>
+        <div class="nav-item" onclick="showSection('achievements')">
+            <i class="fas fa-trophy"></i>
+            <span>Achievements</span>
+        </div>
+        <div class="nav-item" onclick="showSection('export')">
+            <i class="fas fa-download"></i>
+            <span>Export</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <section id="dashboard" class="section active">
+            <h1 class="page-title">Dashboard</h1>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="card" style="margin-bottom: 0;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <p style="font-size: 13px; opacity: 0.7; margin-bottom: 4px;">Days Remaining</p>
+                            <h3 class="stat-card-value" style="color: var(--primary);" id="days-remaining">--</h3>
+                        </div>
+                        <div class="stat-card-icon">⏰</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 0;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <p style="font-size: 13px; opacity: 0.7; margin-bottom: 4px;">Overall Progress</p>
+                            <h3 class="stat-card-value" style="color: var(--success);" id="overall-progress">0%</h3>
+                        </div>
+                        <div class="stat-card-icon">📊</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 0;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <p style="font-size: 13px; opacity: 0.7; margin-bottom: 4px;">Study Streak</p>
+                            <h3 class="stat-card-value" style="color: var(--accent);" id="study-streak">0</h3>
+                        </div>
+                        <div class="stat-card-icon">🔥</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 0;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <p style="font-size: 13px; opacity: 0.7; margin-bottom: 4px;">Total Hours</p>
+                            <h3 class="stat-card-value" style="color: var(--secondary);" id="total-hours">0</h3>
+                        </div>
+                        <div class="stat-card-icon">⏱️</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-6">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">📅 Exam Countdown</h3>
+                <div id="countdown" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between;"></div>
+            </div>
+
+            <div class="card mb-6">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">🎯 Today's Target</h3>
+                <div class="timeline-item">
+                    <div style="font-weight: 700; font-size: 14px;">8:00 AM – 10:00 AM</div>
+                    <div style="opacity: 0.7; font-size: 13px;">Quant (50 Questions)</div>
+                </div>
+                <div class="timeline-item">
+                    <div style="font-weight: 700; font-size: 14px;">10:30 AM – 12:00 PM</div>
+                    <div style="opacity: 0.7; font-size: 13px;">Reasoning (50 Questions)</div>
+                </div>
+                <div class="timeline-item">
+                    <div style="font-weight: 700; font-size: 14px;">2:00 PM – 3:00 PM</div>
+                    <div style="opacity: 0.7; font-size: 13px;">English (2 Sets)</div>
+                </div>
+                <div class="timeline-item">
+                    <div style="font-weight: 700; font-size: 14px;">4:00 PM – 5:00 PM</div>
+                    <div style="opacity: 0.7; font-size: 13px;">Job Applications</div>
+                </div>
+                <div class="timeline-item">
+                    <div style="font-weight: 700; font-size: 14px;">6:00 PM – 7:00 PM</div>
+                    <div style="opacity: 0.7; font-size: 13px;">Previous Year Questions</div>
+                </div>
+                <div class="timeline-item">
+                    <div style="font-weight: 700; font-size: 14px;">8:00 PM – 9:00 PM</div>
+                    <div style="opacity: 0.7; font-size: 13px;">Mock Analysis</div>
+                </div>
+                <div class="timeline-item" style="margin-bottom: 0;">
+                    <div style="font-weight: 700; font-size: 14px;">9:00 PM – 9:30 PM</div>
+                    <div style="opacity: 0.7; font-size: 13px;">Revision</div>
+                </div>
+            </div>
+
+            <div class="card mb-6">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">📈 Score Trend</h3>
+                <canvas id="scoreChart"></canvas>
+            </div>
+
+            <div class="card mb-6">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">📊 Subject-wise Progress</h3>
+                <canvas id="subjectChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">📋 Quick Stats</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div style="text-align: center;">
+                        <div style="font-size: 26px; font-weight: 800; color: var(--primary);" id="topics-completed">0</div>
+                        <div style="font-size: 11px; opacity: 0.7; margin-top: 4px;">Topics Completed</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 26px; font-weight: 800; color: var(--success);" id="papers-solved">0</div>
+                        <div style="font-size: 11px; opacity: 0.7; margin-top: 4px;">Papers Solved</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 26px; font-weight: 800; color: var(--accent);" id="mocks-attempted">0</div>
+                        <div style="font-size: 11px; opacity: 0.7; margin-top: 4px;">Mocks Attempted</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 26px; font-weight: 800; color: var(--secondary);" id="avg-accuracy">0%</div>
+                        <div style="font-size: 11px; opacity: 0.7; margin-top: 4px;">Avg Accuracy</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 26px; font-weight: 800; color: var(--primary);" id="predicted-score">--</div>
+                        <div style="font-size: 11px; opacity: 0.7; margin-top: 4px;">Predicted Score</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 26px; font-weight: 800; color: var(--danger);" id="weak-sections">--</div>
+                        <div style="font-size: 11px; opacity: 0.7; margin-top: 4px;">Weak Sections</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="syllabus" class="section">
+            <h1 class="page-title">Syllabus Tracker</h1>
+            
+            <div class="card">
+                <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 14px; color: var(--primary);">📖 English Language</h3>
+                <div id="english-syllabus"></div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 14px; color: var(--primary);">🔢 Quantitative Aptitude</h3>
+                <div id="quant-syllabus"></div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 14px; color: var(--primary);">🧠 Reasoning Ability</h3>
+                <div id="reasoning-syllabus"></div>
+            </div>
+        </section>
+
+        <section id="planner" class="section">
+            <h1 class="page-title">Daily Study Planner</h1>
+            
+            <div class="card">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">⏱️ Track Today's Progress</h3>
+                <div class="grid grid-cols-1 gap-4 mb-4">
+                    <div>
+                        <label>Planned Hours</label>
+                        <input type="number" id="planned-hours" value="5" min="0" max="24">
+                    </div>
+                    <div>
+                        <label>Actual Hours</label>
+                        <input type="number" id="actual-hours" value="0" min="0" max="24">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4 mb-4">
+                    <div>
+                        <label>Quant Questions Done</label>
+                        <input type="number" id="quant-questions" value="0" min="0" max="100">
+                    </div>
+                    <div>
+                        <label>Reasoning Questions Done</label>
+                        <input type="number" id="reasoning-questions" value="0" min="0" max="100">
+                    </div>
+                    <div>
+                        <label>English Sets Done</label>
+                        <input type="number" id="english-sets" value="0" min="0" max="10">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="saveDailyProgress()">
+                    <i class="fas fa-save"></i> Save Progress
+                </button>
+            </div>
+        </section>
+
+        <section id="papers" class="section">
+            <h1 class="page-title">Previous Year Papers</h1>
+            
+            <div class="card">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">➕ Add Paper Attempt</h3>
+                <div class="grid grid-cols-1 gap-4 mb-4">
+                    <div>
+                        <label>Year</label>
+                        <select id="paper-year">
+                            <option value="2025">SBI PO 2025</option>
+                            <option value="2024">SBI PO 2024</option>
+                            <option value="2023">SBI PO 2023</option>
+                            <option value="2022">SBI PO 2022</option>
+                            <option value="2021">SBI PO 2021</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Score (out of 100)</label>
+                        <input type="number" id="paper-score" min="0" max="100">
+                    </div>
+                    <div>
+                        <label>Accuracy (%)</label>
+                        <input type="number" id="paper-accuracy" min="0" max="100">
+                    </div>
+                    <div>
+                        <label>Time Taken (minutes)</label>
+                        <input type="number" id="paper-time" min="0">
+                    </div>
+                    <div>
+                        <label>Attempt Date</label>
+                        <input type="date" id="paper-date">
+                    </div>
+                    <div>
+                        <label>Status</label>
+                        <select id="paper-status">
+                            <option value="completed">Completed</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label>Mistakes Analysis</label>
+                    <textarea id="paper-mistakes" rows="3" placeholder="Note down your mistakes..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="addPaper()">
+                    <i class="fas fa-plus"></i> Add Paper
+                </button>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">📋 Papers Tracker</h3>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Year</th>
+                                <th>Date</th>
+                                <th>Score</th>
+                                <th>Accuracy</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="papers-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="mocks" class="section">
+            <h1 class="page-title">Mock Test Analytics</h1>
+            
+            <div class="card">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">➕ Add Mock Test</h3>
+                <div class="grid grid-cols-1 gap-4 mb-4">
+                    <div>
+                        <label>Mock Number</label>
+                        <input type="number" id="mock-number" min="1">
+                    </div>
+                    <div>
+                        <label>Date</label>
+                        <input type="date" id="mock-date">
+                    </div>
+                    <div>
+                        <label>Score (out of 100)</label>
+                        <input type="number" id="mock-score" min="0" max="100">
+                    </div>
+                    <div>
+                        <label>Accuracy (%)</label>
+                        <input type="number" id="mock-accuracy" min="0" max="100">
+                    </div>
+                    <div>
+                        <label>Attempted Questions</label>
+                        <input type="number" id="mock-attempted" min="0">
+                    </div>
+                    <div>
+                        <label>Wrong Answers</label>
+                        <input type="number" id="mock-wrong" min="0">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addMock()">
+                    <i class="fas fa-plus"></i> Add Mock
+                </button>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">📈 Score Trend</h3>
+                <canvas id="mockScoreChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">📊 Accuracy Trend</h3>
+                <canvas id="mockAccuracyChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">📋 Mock Tests History</h3>
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Mock #</th>
+                                <th>Date</th>
+                                <th>Score</th>
+                                <th>Accuracy</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mocks-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="revision" class="section">
+            <h1 class="page-title">Revision Tracker</h1>
+            
+            <div class="card">
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px;">➕ Add Revision</h3>
+                <div class="grid grid-cols-1 gap-4 mb-4">
+                    <div>
+                        <label>Topic Name</label>
+                        <input type="text" id="revision-topic" placeholder="Enter topic name">
+                    </div>
+                    <div>
+                        <label>Revision Round</label>
+                        <select id="revision-round">
+                            <option value="1">Revision 1</option>
+                            <option value="2">Revision 2</option>
+                            <option value="3">Revision 3</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Revision Date</label>
+                        <input type="date" id="revision-date">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addRevision()">
+                    <i class="fas fa-plus"></i> Add Revision
+                </button>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 14px;">1️⃣ Revision 1</h3>
+                <div id="revision-1"></div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 14px;">2️⃣ Revision 2</h3>
+                <div id="revision-2"></div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 14px;">3️⃣ Revision 3</h3>
+                <div id="revision-3"></div>
+            </div>
+        </section>
+
+        <section id="weekly" class="section">
+            <h1 class="page-title">Weekly Targets</h1>
+            
+            <div class="grid grid-cols-1 gap-4" id="weekly-targets"></div>
+        </section>
+
+        <section id="achievements" class="section">
+            <h1 class="page-title">Achievements</h1>
+            
+            <div class="card">
+                <div class="grid grid-cols-2 gap-6" id="achievements-grid"></div>
+            </div>
+        </section>
+
+        <section id="export" class="section">
+            <h1 class="page-title">Export Data</h1>
+            
+            <div class="grid grid-cols-1 gap-4">
+                <div class="card" style="text-align: center; cursor: pointer;" onclick="exportPDF()">
+                    <div style="font-size: 48px; margin-bottom: 12px;">📄</div>
+                    <h3 style="font-size: 17px; font-weight: 800;">Download PDF Report</h3>
+                    <p style="opacity: 0.7; margin-top: 6px; font-size: 14px;">Export your progress as PDF</p>
+                </div>
+                <div class="card" style="text-align: center; cursor: pointer;" onclick="exportExcel()">
+                    <div style="font-size: 48px; margin-bottom: 12px;">📊</div>
+                    <h3 style="font-size: 17px; font-weight: 800;">Download Excel Tracker</h3>
+                    <p style="opacity: 0.7; margin-top: 6px; font-size: 14px;">Export data as Excel</p>
+                </div>
+                <div class="card" style="text-align: center; cursor: pointer;" onclick="printDashboard()">
+                    <div style="font-size: 48px; margin-bottom: 12px;">🖨️</div>
+                    <h3 style="font-size: 17px; font-weight: 800;">Print Dashboard</h3>
+                    <p style="opacity: 0.7; margin-top: 6px; font-size: 14px;">Print your dashboard</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
